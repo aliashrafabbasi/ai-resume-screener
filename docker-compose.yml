@@ -1,0 +1,14 @@
+services:
+  api:
+    build: .
+    image: ai-resume-screener:latest
+    ports:
+      - "7860:7860"
+    env_file:
+      - .env
+    volumes:
+      - ./.env:/app/.env:ro
+      - uploads_data:/app/uploads
+
+volumes:
+  uploads_data:

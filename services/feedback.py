@@ -3,23 +3,17 @@ import os
 from groq import Groq
 from dotenv import load_dotenv
 
-from utils.config import (
-    GROQ_MODEL
-)
+from utils.config import GROQ_MODEL
 
 load_dotenv()
 
 client = Groq(
-    api_key=os.getenv(
-        "GROQ_API_KEY"
-    )
+    api_key=os.getenv("GROQ_API_KEY")
 )
 
 
 def generate_feedback(
-
     resume_text,
-
     job_description
 ):
 
@@ -42,18 +36,14 @@ def generate_feedback(
     {resume_text[:4000]}
     """
 
-    response = (
-        client.chat.completions.create(
-
-            model=GROQ_MODEL,
-
-            messages=[
-                {
-                    "role": "user",
-                    "content": prompt
-                }
-            ]
-        )
+    response = client.chat.completions.create(
+        model=GROQ_MODEL,
+        messages=[
+            {
+                "role": "user",
+                "content": prompt
+            }
+        ]
     )
 
     return (
