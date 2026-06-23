@@ -19,68 +19,112 @@ def calculate_similarity(
     )
 
 
-def calculate_skill_match_score(
-    resume_skills,
-    jd_skills
-):
+def build_resume_embedding_text(
+    resume_profile: dict,
+    resume_text: str
+) -> str:
 
-    if not jd_skills:
-        return 0
+    parts = []
 
-    matched = set(
-        skill.lower()
-        for skill in resume_skills
-    ).intersection(
-        set(
-            skill.lower()
-            for skill in jd_skills
+    title = resume_profile.get(
+        "candidate_title",
+        ""
+    )
+    summary = resume_profile.get(
+        "summary",
+        ""
+    )
+    skills = resume_profile.get(
+        "skills",
+        []
+    )
+
+    if title:
+        parts.append(title)
+
+    if summary:
+        parts.append(summary)
+
+    if skills:
+        parts.append(
+            "Skills: "
+            + ", ".join(skills)
         )
-    )
 
-    score = (
-        len(matched)
-        / len(jd_skills)
-    ) * 100
+    for experience in resume_profile.get(
+        "experience",
+        []
+    ):
+        role = experience.get("role", "")
+        company = experience.get(
+            "company",
+            ""
+        )
+        highlights = experience.get(
+            "highlights",
+            []
+        )
 
-    return round(score, 2)
+        if role:
+            parts.append(
+                f"Experience: {role} at {company}"
+            )
 
+        for highlight in highlights[:3]:
+            parts.append(highlight)
 
-def get_missing_skills(
-    resume_skills,
-    jd_skills
-):
+    for project in resume_profile.get(
+        "projects",
+        []
+    )[:4]:
+        name = project.get("name", "")
+        description = project.get(
+            "description",
+            ""
+        )
+        technologies = project.get(
+            "technologies",
+            []
+        )
 
-    resume_set = set(
-        skill.lower()
-        for skill in resume_skills
-    )
+        if name:
+            parts.append(
+                f"Project: {name}"
+            )
 
-    jd_set = set(
-        skill.lower()
-        for skill in jd_skills
-    )
+        if description:
+            parts.append(description)
 
-    missing = list(jd_set - resume_set)
+        if technologies:
+            parts.append(
+                ", ".join(technologies)
+            )
 
-    matched = list(jd_set.intersection(
-        resume_set
-    ))
+    focused_text = "\n".join(parts).strip()
 
-    return {
-        "matched_skills": matched,
-        "missing_skills": missing
-    }
+    if len(focused_text) >= 200:
+        return focused_text[:4000]
+
+    return resume_text[:4000]
 
 
 def calculate_overall_score(
-    semantic_score,
-    skill_score
-):
+    semantic_score: float,
+    skill_score: float,
+    required_skill_count: int
+) -> float:
 
-    overall = (
-        semantic_score * 0.6
-        +
-        skill_score * 0.4
-    )
+    if required_skill_count < 4:
+        overall = (
+            semantic_score * 0.75
+            +
+            skill_score * 0.25
+        )
+    else:
+        overall = (
+            semantic_score * 0.6
+            +
+            skill_score * 0.4
+        )
 
     return round(overall, 2)

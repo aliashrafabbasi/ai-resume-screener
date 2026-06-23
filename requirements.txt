@@ -4,6 +4,7 @@ python-multipart
 sentence-transformers
 scikit-learn
 pypdf
+pymupdf
 groq
 python-dotenv
 torch

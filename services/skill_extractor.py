@@ -5,6 +5,10 @@ from dotenv import load_dotenv
 from services.json_cleaner import (
     clean_json_response
 )
+from utils.config import (
+    GROQ_MODEL,
+    MAX_RESUME_CHARS_FOR_LLM
+)
 
 load_dotenv()
 
@@ -15,46 +19,47 @@ client = Groq(
 
 def extract_skills_from_text(text):
 
+    resume_excerpt = text[:MAX_RESUME_CHARS_FOR_LLM]
+
     prompt = f"""
-Extract all technical skills from this resume.
+Extract every technical skill from this resume.
 
 Resume:
-{text}
+{resume_excerpt}
 
-Return ONLY valid JSON.
-
-Format:
+Return ONLY valid JSON in this exact format:
 {{
-    "skills": [
-        "python",
-        "react",
-        "docker"
-    ]
+    "skills": ["python", "fastapi", "docker"]
 }}
 
 Rules:
-- No markdown
-- No explanation
-- No extra text
-- Include frameworks, tools, databases, cloud, programming languages
+- Include programming languages, frameworks, databases, cloud tools, AI/ML tools, DevOps tools, and relevant platforms
+- Use specific technology names, not generic categories
+- Return each skill in lowercase
+- Deduplicate similar entries
+- Extract at least every skill mentioned in Technical Skills, Experience, and Projects sections
+- No markdown, no explanation, no extra text
 """
 
     response = client.chat.completions.create(
-    model="llama-3.3-70b-versatile",
-    messages=[
-        {
-            "role": "user",
-            "content": prompt
-        }
-    ],
-    temperature=0.2
-)
+        model=GROQ_MODEL,
+        messages=[
+            {
+                "role": "user",
+                "content": prompt
+            }
+        ],
+        temperature=0.1
+    )
 
     content = response.choices[0].message.content
 
-    print("RAW SKILL EXTRACTOR RESPONSE:")
-    print(content)
-
     cleaned = clean_json_response(content)
 
-    return cleaned.get("skills", [])
+    skills = [
+        skill.strip().lower()
+        for skill in cleaned.get("skills", [])
+        if skill and skill.strip()
+    ]
+
+    return list(dict.fromkeys(skills))

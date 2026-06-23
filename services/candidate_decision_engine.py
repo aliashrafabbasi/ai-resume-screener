@@ -1,38 +1,28 @@
 def generate_hiring_decision(
-    overall_score
-):
+    overall_score: float,
+    semantic_score: float,
+    skill_score: float,
+    matched_count: int,
+    required_count: int
+) -> dict:
 
-    if overall_score >= 80:
-
+    if required_count == 0:
         return {
-            "recommendation":
-                "Strong Match",
-
-            "decision":
-                "Highly Recommended"
+            "recommendation": "Insufficient Data",
+            "decision": "Needs Review"
         }
 
-    elif overall_score >= 60:
+    match_ratio = matched_count / required_count
 
-        return {
-            "recommendation":
-                "Moderate Match",
+    if semantic_score < 45:
+        if skill_score >= 70 and match_ratio >= 0.5:
+            return {
+                "recommendation":
+                    "Partial Match",
 
-            "decision":
-                "Recommended with Review"
-        }
-
-    elif overall_score >= 40:
-
-        return {
-            "recommendation":
-                "Weak Match",
-
-            "decision":
-                "Consider Carefully"
-        }
-
-    else:
+                "decision":
+                    "Consider — Role Mismatch"
+            }
 
         return {
             "recommendation":
@@ -41,3 +31,46 @@ def generate_hiring_decision(
             "decision":
                 "Not Recommended"
         }
+
+    if (
+        overall_score >= 75
+        and semantic_score >= 55
+        and match_ratio >= 0.7
+    ):
+        return {
+            "recommendation":
+                "Excellent Match",
+
+            "decision":
+                "Highly Recommended"
+        }
+
+    if (
+        overall_score >= 55
+        and semantic_score >= 45
+        and match_ratio >= 0.5
+    ):
+        return {
+            "recommendation":
+                "Good Match",
+
+            "decision":
+                "Recommended"
+        }
+
+    if overall_score >= 40 and match_ratio >= 0.35:
+        return {
+            "recommendation":
+                "Average Match",
+
+            "decision":
+                "Consider"
+        }
+
+    return {
+        "recommendation":
+            "Poor Match",
+
+        "decision":
+            "Not Recommended"
+    }

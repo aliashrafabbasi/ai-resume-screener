@@ -1,7 +1,9 @@
-EMBEDDING_MODEL = (
-    "all-MiniLM-L6-v2"
-)
+EMBEDDING_MODEL = "all-MiniLM-L6-v2"
 
-GROQ_MODEL = (
-    "llama-3.1-8b-instant"
-)
+GROQ_MODEL = "llama-3.3-70b-versatile"
+
+SKILL_MATCH_THRESHOLD = 0.58
+
+RESUME_PREVIEW_LENGTH = 2500
+
+MAX_RESUME_CHARS_FOR_LLM = 10000
